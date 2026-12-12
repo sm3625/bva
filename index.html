@@ -86,6 +86,16 @@
   @keyframes gl1 { 0% { transform: translate(-3px,0); clip-path: inset(0 0 55% 0); } 50% { transform: translate(2px,1px); clip-path: inset(40% 0 10% 0); } 100% { transform: translate(0); clip-path: inset(0); } }
   @keyframes gl2 { 0% { transform: translate(3px,0); clip-path: inset(50% 0 0 0); } 50% { transform: translate(-2px,-1px); clip-path: inset(10% 0 45% 0); } 100% { transform: translate(0); clip-path: inset(0); } }
 
+  /* same split-colour glitch as the title, for any text you click */
+  .gt::before, .gt::after {
+    content: attr(data-t); position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    white-space: inherit; text-align: inherit;
+  }
+  .gt::before { color: var(--red); }
+  .gt::after { color: #5ec8ff; }
+  .gt.glitch::before { opacity: .8; animation: gl1 .35s steps(2) 1; }
+  .gt.glitch::after  { opacity: .6; animation: gl2 .35s steps(2) 1; }
+
   .status { display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
   .status i { width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); animation: pulse 2.4s ease-in-out infinite; }
   @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
@@ -404,6 +414,20 @@ document.querySelectorAll("[data-scramble]").forEach((el, i) => {
   }
 });
 
+// ---------- Click any text to glitch it ----------
+const GLITCHABLE = ".mark, .status > span, .tag, footer > span, nav a, .coords > div, .open-file span, .doc .head > span, .doc .lede, .doc li > span, .doc .sign > span, .note .head, .note p";
+function glitchText(el) {
+  el.classList.add("gt");
+  el.dataset.t = el.textContent;
+  if (getComputedStyle(el).position === "static") el.style.position = "relative";
+  el.classList.remove("glitch"); void el.offsetWidth; el.classList.add("glitch");
+}
+document.querySelectorAll(GLITCHABLE).forEach((el) => { el.style.pointerEvents = "auto"; });
+document.addEventListener("click", (e) => {
+  const el = e.target.closest && e.target.closest(GLITCHABLE);
+  if (el) glitchText(el);
+});
+
 // ---------- Atmosphere: clock, glitch, reticle ----------
 const clock = document.getElementById("clock");
 const tickClock = () => { clock.textContent = new Date().toISOString().slice(11, 19).replace(/:/g, " : ") + " UTC"; };
@@ -414,7 +438,7 @@ const mark = document.getElementById("mark");
 window.bvaGlitch = () => {
   mark.classList.remove("glitch"); void mark.offsetWidth; mark.classList.add("glitch");
 };
-if (!reduce) (function rnd() { setTimeout(() => { window.bvaGlitch(); rnd(); }, 4000 + Math.random() * 7000); })();
+(function rnd() { setTimeout(() => { window.bvaGlitch(); rnd(); }, 4000 + Math.random() * 7000); })();
 
 const reticle = document.getElementById("reticle"), xy = document.getElementById("xy");
 let rx = innerWidth / 2, ry = innerHeight / 2, tx = rx, ty = ry;
