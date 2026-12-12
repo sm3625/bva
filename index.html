@@ -167,6 +167,38 @@
   .apply .close:hover, .apply .close:focus-visible { color: var(--fg); outline: none; }
   body.applying { cursor: auto; }
 
+  /* note shown on every load */
+  .note {
+    position: fixed; inset: 0; z-index: 25;
+    display: grid; place-items: center; padding: 24px;
+    background: rgba(0,0,0,.72);
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+    pointer-events: auto;
+    transition: opacity .5s ease, visibility 0s linear .5s;
+  }
+  .note.closed { opacity: 0; visibility: hidden; }
+  .note .card {
+    width: min(440px, 100%);
+    background: #050505; border: 1px solid #2a2826;
+    padding: 26px 26px 20px;
+    box-shadow: 0 0 0 1px #000, 0 30px 80px rgba(0,0,0,.8);
+  }
+  .note .head {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+    color: #6f6b66; font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+  }
+  .note .head i { width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); }
+  .note p { font-size: 12.5px; line-height: 1.85; color: var(--fg); }
+  .note p + p { margin-top: 12px; color: #a8a39d; }
+  .note .ok {
+    display: block; margin: 22px 0 0 auto;
+    background: none; border: 1px solid #3a3734; padding: 10px 18px;
+    font: inherit; color: var(--fg); text-transform: uppercase; letter-spacing: .22em;
+    cursor: none; transition: border-color .25s, background .25s;
+  }
+  .note .ok:hover, .note .ok:focus-visible { border-color: var(--red); background: rgba(237,28,36,.08); outline: none; }
+  @media (pointer: coarse) { .note .ok { cursor: pointer; } }
+
   /* Brief overlay: a declassified file over the living field */
   .brief {
     position: fixed; inset: 0; z-index: 15;
@@ -279,16 +311,25 @@
   <div class="ring"></div><div class="dot"></div><div class="xy" id="xy">0000 / 0000</div>
 </div>
 
+<div class="note" id="note" role="dialog" aria-modal="true" aria-labelledby="noteHead">
+  <div class="card">
+    <div class="head" id="noteHead"><i></i>A note before you read</div>
+    <p>Hi! Before you keep reading, please treat this as a proof of concept rather than exact execution. A lot of the credits and such are projected, not confirmed.</p>
+    <p>Also, if the vibe is too weird, I can change it. This is based on a framework from Ahaan.</p>
+    <button class="ok" id="noteOk">[ Got it ]</button>
+  </div>
+</div>
+
 <div class="brief" id="briefPanel" role="dialog" aria-modal="true" aria-label="About BVA">
   <button class="close" id="briefClose">[ Close ]</button>
   <div class="doc">
     <div class="head reveal"><span>File BVA-2026</span><span><b>&#9679;</b> Declassified</span></div>
     <p class="lede reveal">A small room of Brown founders, given what most teams spend years trying to reach.</p>
     <ol>
-      <li class="reveal"><span>01</span><span><em>Run by founders, some retired, most still building.</em> Between us: YC, Z&nbsp;Fellows, EF, and a few rooms we don&rsquo;t name.</span></li>
+      <li class="reveal"><span>01</span><span><em>Run by founders and builders.</em> Between us: YC, Z&nbsp;Fellows, EF, and more.</span></li>
       <li class="reveal"><span>02</span><span><em>Brown-built companies</em>, holding the door open for the ones that come next.</span></li>
       <li class="reveal"><span>03</span><span><em>Six figures in credits.</em> Teams that knock alone tend to get a few thousand.</span></li>
-      <li class="reveal"><span>04</span><span><em>Mentors who pick up the phone</em>, and a university quietly behind you.</span></li>
+      <li class="reveal"><span>04</span><span><em>Mentors who pick up the phone</em>, and the Nelson behind you.</span></li>
       <li class="reveal"><span>05</span><span><em>We work your problem with you.</em> One company at a time, until it moves.</span></li>
     </ol>
     <div class="sign reveal"><span>The rest is shown inside</span><a href="https://form.typeform.com/to/QaqMzlaY" id="briefApply">Apply</a></div>
@@ -342,9 +383,15 @@ document.getElementById("briefLink").addEventListener("click", (e) => { e.preven
 document.getElementById("fileCta").addEventListener("click", () => setBrief(true));
 document.getElementById("briefClose").addEventListener("click", () => setBrief(false));
 document.getElementById("briefApply").addEventListener("click", (e) => { e.preventDefault(); setBrief(false); setApply(true); });
+const note = document.getElementById("note");
+const closeNote = () => note.classList.add("closed");
+document.getElementById("noteOk").addEventListener("click", closeNote);
+note.addEventListener("click", (e) => { if (e.target === note) closeNote(); });
+document.getElementById("noteOk").focus();
 addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  if (panel.classList.contains("open")) setApply(false); else setBrief(false);
+  if (!note.classList.contains("closed")) closeNote();
+  else if (panel.classList.contains("open")) setApply(false); else setBrief(false);
 });
 
 document.querySelectorAll("[data-scramble]").forEach((el, i) => {
@@ -380,7 +427,7 @@ addEventListener("pointermove", (e) => {
   reticle.style.transform = `translate(${rx}px,${ry}px)`;
   requestAnimationFrame(follow);
 })();
-document.querySelectorAll("nav a, .close, .doc .sign a, .open-file").forEach((a) => {
+document.querySelectorAll("nav a, .close, .doc .sign a, .open-file, .note .ok").forEach((a) => {
   a.addEventListener("mouseenter", () => document.body.classList.add("hover-link"));
   a.addEventListener("mouseleave", () => document.body.classList.remove("hover-link"));
 });
