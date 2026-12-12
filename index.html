@@ -56,9 +56,6 @@
     0% { transform: translate(0,0); } 20% { transform: translate(-6%,4%); } 40% { transform: translate(5%,-7%); }
     60% { transform: translate(-3%,8%); } 80% { transform: translate(7%,3%); } 100% { transform: translate(0,0); }
   }
-  .flash { background: #fff; opacity: 0; mix-blend-mode: difference; }
-  .flash.on { animation: flash .22s steps(2) 1; }
-  @keyframes flash { 0% { opacity: .0; } 30% { opacity: .5; } 60% { opacity: .08; } 100% { opacity: 0; } }
 
   /* ---------- frame ---------- */
   .frame {
@@ -101,8 +98,6 @@
     white-space: nowrap;
     text-align: center;
   }
-  .hint { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); color: #4a4642; letter-spacing: 0.3em; text-transform: uppercase; font-size: 10px; transition: opacity 1s; white-space: nowrap; }
-  .hint::after { content: "_"; animation: blink 1.1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
   .coords { position: absolute; right: 0; bottom: 18px; text-align: right; color: #3c3936; font-size: 10px; letter-spacing: .18em; line-height: 1.9; text-transform: uppercase; }
@@ -222,7 +217,7 @@
     .doc li { grid-template-columns: 28px 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .grain, .scan::after, .status i, .hint::after { animation: none; }
+    .grain, .scan::after, .status i { animation: none; }
     .brief .reveal { transition: none; opacity: 1; transform: none; }
   }
 </style>
@@ -238,7 +233,6 @@
 <div class="fx vignette"></div>
 <div class="fx scan"></div>
 <div class="fx grain"></div>
-<div class="fx flash" id="flash"></div>
 <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
 
 <div class="frame">
@@ -248,7 +242,6 @@
   </header>
 
   <main>
-    <span class="hint" id="hint">hold to reveal</span>
     <div class="coords" aria-hidden="true">
       <div>41.8268° N</div>
       <div>71.4025° W</div>
@@ -354,10 +347,9 @@ const tickClock = () => { clock.textContent = new Date().toISOString().slice(11,
 tickClock(); setInterval(tickClock, 1000);
 
 
-const mark = document.getElementById("mark"), flash = document.getElementById("flash");
+const mark = document.getElementById("mark");
 window.bvaGlitch = () => {
   mark.classList.remove("glitch"); void mark.offsetWidth; mark.classList.add("glitch");
-  flash.classList.remove("on"); void flash.offsetWidth; flash.classList.add("on");
 };
 if (!reduce) (function rnd() { setTimeout(() => { window.bvaGlitch(); rnd(); }, 4000 + Math.random() * 7000); })();
 
@@ -594,27 +586,24 @@ addEventListener("pointermove", (e) => {
   tiltTarget.set(ndc.x * 0.25, -ndc.y * 0.18);
 });
 document.addEventListener("pointerleave", () => ndc.set(9, 9));
-canvas.addEventListener("pointerdown", () => { setDown(true); document.getElementById("hint").style.opacity = 0; });
+canvas.addEventListener("pointerdown", () => setDown(true));
 addEventListener("pointerup", () => setDown(false));
 addEventListener("keydown", (e) => { if (e.code === "Space") { setDown(true); e.preventDefault(); } });
 addEventListener("keyup", (e) => { if (e.code === "Space") setDown(false); });
 
 // ---------- Loop ----------
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
-const CYCLE = 18, SHOW = 9, MORPH_SECS = 4.5; // auto-reveal BVA for SHOW seconds every CYCLE
+const FORM_AT = 1.2, MORPH_SECS = 3; // dots assemble into BVA right after load and hold it; holding the pointer dissolves them
 const smooth = (t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 const clockT = new THREE.Clock();
 const applyPanel = document.getElementById("applyPanel");
-let morph = 0, wasAuto = false;
+let morph = 0;
 
 renderer.setAnimationLoop(() => {
   // pause while the Apply overlay fully covers the scene
   if (document.body.classList.contains("applying") && getComputedStyle(applyPanel).opacity === "1") { clockT.getDelta(); return; }
   const dt = Math.min(0.05, clockT.getDelta()), t = clockT.elapsedTime;
-  const auto = !reduce && t > 4 && ((t - 4) % CYCLE) > CYCLE - SHOW;
-  if (auto && !wasAuto) { glitchKick = 1; window.bvaGlitch && window.bvaGlitch(); }
-  wasAuto = auto;
-  const want = down || auto ? 1 : 0;
+  const want = t > FORM_AT && !down ? 1 : 0;
   morph = Math.max(0, Math.min(1, morph + Math.sign(want - morph) * dt / MORPH_SECS));
 
   uniforms.uTime.value = t;
