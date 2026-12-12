@@ -102,6 +102,19 @@
 
   .coords { position: absolute; right: 0; bottom: 18px; text-align: right; color: #3c3936; font-size: 10px; letter-spacing: .18em; line-height: 1.9; text-transform: uppercase; }
 
+  /* the way in: a clear button under the letters */
+  .open-file {
+    position: absolute; left: 50%; bottom: calc(8% + 44px); transform: translateX(-50%);
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 12px 22px;
+    background: rgba(0,0,0,.35); border: 1px solid #3a3734; color: var(--fg);
+    font: inherit; font-size: 11px; text-transform: uppercase; letter-spacing: .26em; white-space: nowrap;
+    cursor: none; pointer-events: auto;
+    transition: border-color .25s, color .25s, background .25s;
+  }
+  .open-file i { width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); animation: pulse 2.4s ease-in-out infinite; }
+  .open-file:hover, .open-file:focus-visible { border-color: var(--red); background: rgba(237,28,36,.08); outline: none; }
+  @media (pointer: coarse) { .open-file { cursor: pointer; } }
   .redact { background: #1a1918; color: transparent; padding: 0 .2em; transition: background .4s, color .4s; pointer-events: auto; }
   .redact:hover { background: transparent; color: var(--red); }
 
@@ -211,13 +224,14 @@
     .frame { padding: 0 16px; }
     footer { flex-direction: column-reverse; align-items: flex-start; gap: 12px; }
     .tag { font-size: 10px; white-space: normal; width: 90%; bottom: 14%; }
+    .open-file { bottom: calc(14% + 52px); padding: 14px 22px; }
     .coords { display: none; }
     .status span { display: none; }
     .doc .lede { font-size: 12px; }
     .doc li { grid-template-columns: 28px 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .grain, .scan::after, .status i { animation: none; }
+    .grain, .scan::after, .status i, .open-file i { animation: none; }
     .brief .reveal { transition: none; opacity: 1; transform: none; }
   }
 </style>
@@ -247,13 +261,14 @@
       <div>71.4025° W</div>
       <div>file <span class="redact">BVA-2026</span></div>
     </div>
+    <button class="open-file" id="fileCta"><i></i><span data-scramble>About</span></button>
     <p class="tag" data-scramble>Affiliated with the Brown Entrepreneurship Program</p>
   </main>
 
   <footer>
     <span data-scramble>EST. MMXXVI</span>
     <nav>
-      <a href="#brief" id="briefLink" data-scramble>Brief</a>
+      <a href="#about" id="briefLink" data-scramble>About</a>
       <a href="https://form.typeform.com/to/QaqMzlaY" id="apply" data-scramble>Apply</a>
       <a href="mailto:eprogram@brown.edu" data-scramble>Contact</a>
     </nav>
@@ -264,10 +279,10 @@
   <div class="ring"></div><div class="dot"></div><div class="xy" id="xy">0000 / 0000</div>
 </div>
 
-<div class="brief" id="briefPanel" role="dialog" aria-modal="true" aria-label="BVA brief">
+<div class="brief" id="briefPanel" role="dialog" aria-modal="true" aria-label="About BVA">
   <button class="close" id="briefClose">[ Close ]</button>
   <div class="doc">
-    <div class="head reveal"><span>File BVA-2026</span><span><b>&#9679;</b> Declassified, in part</span></div>
+    <div class="head reveal"><span>File BVA-2026</span><span><b>&#9679;</b> Declassified</span></div>
     <p class="lede reveal">A small room of Brown founders, given what most teams spend years trying to reach.</p>
     <ol>
       <li class="reveal"><span>01</span><span><em>Run by founders, some retired, most still building.</em> Between us: YC, Z&nbsp;Fellows, EF, and a few rooms we don&rsquo;t name.</span></li>
@@ -324,6 +339,7 @@ const setBrief = (open) => {
 document.getElementById("apply").addEventListener("click", (e) => { e.preventDefault(); setApply(true); });
 document.getElementById("applyClose").addEventListener("click", () => setApply(false));
 document.getElementById("briefLink").addEventListener("click", (e) => { e.preventDefault(); setBrief(true); });
+document.getElementById("fileCta").addEventListener("click", () => setBrief(true));
 document.getElementById("briefClose").addEventListener("click", () => setBrief(false));
 document.getElementById("briefApply").addEventListener("click", (e) => { e.preventDefault(); setBrief(false); setApply(true); });
 addEventListener("keydown", (e) => {
@@ -364,7 +380,7 @@ addEventListener("pointermove", (e) => {
   reticle.style.transform = `translate(${rx}px,${ry}px)`;
   requestAnimationFrame(follow);
 })();
-document.querySelectorAll("nav a, .close, .doc .sign a").forEach((a) => {
+document.querySelectorAll("nav a, .close, .doc .sign a, .open-file").forEach((a) => {
   a.addEventListener("mouseenter", () => document.body.classList.add("hover-link"));
   a.addEventListener("mouseleave", () => document.body.classList.remove("hover-link"));
 });
@@ -482,7 +498,12 @@ const mat = new THREE.ShaderMaterial({
 
       // intro: converge from a far shell
       float ki = smoothstep(0., 1., (uIntro - delay * 0.45) / 0.55);
-      vec3 p = mix(aScatter, s, ki);
+      // swirl: a tilted vortex, inner dots orbit faster than outer ones
+      float rr = uRadius * (0.3 + 1.6 * pow(fract(delay * 13.7 + phase * 0.31), 0.85));
+      float ang = phase + uTime * (0.75 / (0.2 + rr));
+      vec3 v = vec3(cos(ang) * rr, (fract(delay * 31.7) - 0.5) * 0.16 * rr + n * 0.04, sin(ang) * rr);
+      v = rotX(1.05 + uTilt.y) * rotY(uTilt.x) * v;
+      vec3 p = mix(aScatter, v, ki);
 
       // letters
       float m = smoothstep(0., 1., uMorph * 1.4 - delay * 0.4);
@@ -490,7 +511,11 @@ const mat = new THREE.ShaderMaterial({
       t += vec3(uTilt.x * 0.25, -uTilt.y * 0.2, 0.);
       t.xy += 0.006 * vec2(sin(uTime * 2. + phase), cos(uTime * 1.7 + phase));
       // letters are unstable: particles tear off and drift while forming
-      p = mix(p, t, m);
+      // spiral in: the offset to each letter point turns and shrinks as it lands
+      vec3 off = p - t;
+      float tw = (1. - m) * 4.5;
+      off.xy = mat2(cos(tw), -sin(tw), sin(tw), cos(tw)) * off.xy;
+      p = t + off * (1. - m);
       p.z += m * (1. - m) * 0.5 * sin(phase);
       p.xy += (m * (1. - m)) * 0.35 * vec2(snoise(vec3(position.xy * 2., uTime * .4)), snoise(vec3(position.yz * 2., uTime * .4 + 9.)));
 
@@ -593,7 +618,7 @@ addEventListener("keyup", (e) => { if (e.code === "Space") setDown(false); });
 
 // ---------- Loop ----------
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
-const FORM_AT = 1.2, MORPH_SECS = 3; // dots assemble into BVA right after load and hold it; holding the pointer dissolves them
+const FORM_AT = 3.2, MORPH_SECS = 3.2; // dots swirl, then spiral into BVA and hold it; holding the pointer releases them back into the swirl
 const smooth = (t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 const clockT = new THREE.Clock();
 const applyPanel = document.getElementById("applyPanel");
@@ -607,7 +632,7 @@ renderer.setAnimationLoop(() => {
   morph = Math.max(0, Math.min(1, morph + Math.sign(want - morph) * dt / MORPH_SECS));
 
   uniforms.uTime.value = t;
-  uniforms.uIntro.value = smooth((t - 0.3) / 5);
+  uniforms.uIntro.value = smooth((t - 0.2) / 2.2);
   uniforms.uMorph.value = morph;
   uniforms.uRot.value += dt * (reduce ? 0.03 : 0.07);
   uniforms.uTilt.value.lerp(tiltTarget, Math.min(1, dt * 0.8));
