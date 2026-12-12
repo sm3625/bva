@@ -105,11 +105,6 @@
   .hint::after { content: "_"; animation: blink 1.1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
-  .whisper {
-    position: absolute; left: 0; bottom: 18px; color: #3c3936; font-size: 10px; letter-spacing: .18em;
-    text-transform: uppercase; line-height: 1.9; max-width: 36ch;
-  }
-  .whisper b { font-weight: 400; color: var(--dim); }
   .coords { position: absolute; right: 0; bottom: 18px; text-align: right; color: #3c3936; font-size: 10px; letter-spacing: .18em; line-height: 1.9; text-transform: uppercase; }
 
   .redact { background: #1a1918; color: transparent; padding: 0 .2em; transition: background .4s, color .4s; pointer-events: auto; }
@@ -163,17 +158,72 @@
   }
   .apply .close:hover, .apply .close:focus-visible { color: var(--fg); outline: none; }
   body.applying { cursor: auto; }
+
+  /* Brief overlay: a declassified file over the living field */
+  .brief {
+    position: fixed; inset: 0; z-index: 15;
+    display: grid; place-items: center;
+    padding: 24px;
+    background: rgba(0,0,0,.84);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+    opacity: 0; visibility: hidden;
+    transition: opacity .7s ease, visibility 0s linear .7s;
+    pointer-events: auto;
+  }
+  .brief.open { opacity: 1; visibility: visible; transition: opacity .7s ease, visibility 0s; }
+  .brief .close {
+    position: absolute; top: 20px; right: 24px;
+    background: none; border: 0; cursor: none;
+    font: inherit; color: var(--dim); text-transform: uppercase; letter-spacing: 0.18em;
+    transition: color .2s;
+  }
+  .brief .close:hover, .brief .close:focus-visible { color: var(--fg); outline: none; }
+  .doc { width: min(560px, 100%); }
+  .doc .head {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding-bottom: 14px; margin-bottom: 34px; border-bottom: 1px solid var(--line);
+    color: #4a4642; font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+  }
+  .doc .head b { font-weight: 400; color: var(--red); }
+  .doc .lede { font-size: 13px; line-height: 1.8; color: var(--fg); margin-bottom: 34px; }
+  .doc ol { list-style: none; display: grid; gap: 18px; }
+  .doc li { display: grid; grid-template-columns: 34px 1fr; line-height: 1.8; color: var(--dim); }
+  .doc li > span:first-child { color: #4a4642; }
+  .doc li em { font-style: normal; color: var(--fg); }
+  .doc .sign {
+    margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    color: #4a4642; font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+  }
+  .doc .sign a { color: var(--fg); text-decoration: none; cursor: none; letter-spacing: .18em; }
+  .doc .sign a::before { content: "["; color: var(--dim); margin-right: 6px; transition: color .2s; }
+  .doc .sign a::after  { content: "]"; color: var(--dim); margin-left: 6px; transition: color .2s; }
+  .doc .sign a:hover::before, .doc .sign a:hover::after, .doc .sign a:focus-visible::before, .doc .sign a:focus-visible::after { color: var(--red); }
+  .doc .sign a:focus-visible { outline: none; }
+  .brief .reveal { opacity: 0; transform: translateY(6px); transition: opacity .8s ease, transform .8s ease; }
+  .brief.open .reveal { opacity: 1; transform: none; }
+  .brief.open .reveal:nth-child(2) { transition-delay: .25s; }
+  .brief.open li.reveal:nth-child(1) { transition-delay: .55s; }
+  .brief.open li.reveal:nth-child(2) { transition-delay: .8s; }
+  .brief.open li.reveal:nth-child(3) { transition-delay: 1.05s; }
+  .brief.open li.reveal:nth-child(4) { transition-delay: 1.3s; }
+  .brief.open li.reveal:nth-child(5) { transition-delay: 1.55s; }
+  .brief.open .sign.reveal { transition-delay: 1.9s; }
+  @media (pointer: coarse) { .brief .close, .doc .sign a { cursor: pointer; } }
   body.applying .reticle { display: none; }
 
   @media (max-width: 640px) {
     .frame { padding: 0 16px; }
     footer { flex-direction: column-reverse; align-items: flex-start; gap: 12px; }
     .tag { font-size: 10px; white-space: normal; width: 90%; bottom: 14%; }
-    .whisper, .coords { display: none; }
+    .coords { display: none; }
     .status span { display: none; }
+    .doc .lede { font-size: 12px; }
+    .doc li { grid-template-columns: 28px 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .grain, .scan::after, .status i, .hint::after { animation: none; }
+    .brief .reveal { transition: none; opacity: 1; transform: none; }
   }
 </style>
 <script type="importmap">
@@ -199,9 +249,6 @@
 
   <main>
     <span class="hint" id="hint">hold to reveal</span>
-    <div class="whisper" id="whisper" aria-hidden="true">
-      <b>&gt;</b> <span id="whisperText"></span>
-    </div>
     <div class="coords" aria-hidden="true">
       <div>41.8268° N</div>
       <div>71.4025° W</div>
@@ -213,6 +260,7 @@
   <footer>
     <span data-scramble>EST. MMXXVI</span>
     <nav>
+      <a href="#brief" id="briefLink" data-scramble>Brief</a>
       <a href="https://form.typeform.com/to/QaqMzlaY" id="apply" data-scramble>Apply</a>
       <a href="mailto:eprogram@brown.edu" data-scramble>Contact</a>
     </nav>
@@ -221,6 +269,22 @@
 
 <div class="reticle" id="reticle" aria-hidden="true">
   <div class="ring"></div><div class="dot"></div><div class="xy" id="xy">0000 / 0000</div>
+</div>
+
+<div class="brief" id="briefPanel" role="dialog" aria-modal="true" aria-label="BVA brief">
+  <button class="close" id="briefClose">[ Close ]</button>
+  <div class="doc">
+    <div class="head reveal"><span>File BVA-2026</span><span><b>&#9679;</b> Declassified, in part</span></div>
+    <p class="lede reveal">A small room of Brown founders, given what most teams spend years trying to reach.</p>
+    <ol>
+      <li class="reveal"><span>01</span><span><em>Run by founders, some retired, most still building.</em> Between us: YC, Z&nbsp;Fellows, EF, and a few rooms we don&rsquo;t name.</span></li>
+      <li class="reveal"><span>02</span><span><em>Brown-built companies</em>, holding the door open for the ones that come next.</span></li>
+      <li class="reveal"><span>03</span><span><em>Six figures in credits.</em> Teams that knock alone tend to get a few thousand.</span></li>
+      <li class="reveal"><span>04</span><span><em>Mentors who pick up the phone</em>, and a university quietly behind you.</span></li>
+      <li class="reveal"><span>05</span><span><em>We work your problem with you.</em> One company at a time, until it moves.</span></li>
+    </ol>
+    <div class="sign reveal"><span>The rest is shown inside</span><a href="https://form.typeform.com/to/QaqMzlaY" id="briefApply">Apply</a></div>
+  </div>
 </div>
 
 <div class="apply" id="applyPanel" role="dialog" aria-modal="true" aria-label="Apply to BVA">
@@ -259,9 +323,20 @@ const setApply = (open) => {
   document.body.classList.toggle("applying", open);
   if (open) document.getElementById("applyClose").focus();
 };
+const brief = document.getElementById("briefPanel");
+const setBrief = (open) => {
+  brief.classList.toggle("open", open);
+  if (open) { document.getElementById("briefClose").focus(); window.bvaGlitch && window.bvaGlitch(); }
+};
 document.getElementById("apply").addEventListener("click", (e) => { e.preventDefault(); setApply(true); });
 document.getElementById("applyClose").addEventListener("click", () => setApply(false));
-addEventListener("keydown", (e) => { if (e.key === "Escape") setApply(false); });
+document.getElementById("briefLink").addEventListener("click", (e) => { e.preventDefault(); setBrief(true); });
+document.getElementById("briefClose").addEventListener("click", () => setBrief(false));
+document.getElementById("briefApply").addEventListener("click", (e) => { e.preventDefault(); setBrief(false); setApply(true); });
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (panel.classList.contains("open")) setApply(false); else setBrief(false);
+});
 
 document.querySelectorAll("[data-scramble]").forEach((el, i) => {
   el.dataset.text = el.textContent;
@@ -273,25 +348,11 @@ document.querySelectorAll("[data-scramble]").forEach((el, i) => {
   }
 });
 
-// ---------- Atmosphere: clock, whispers, glitch, reticle ----------
+// ---------- Atmosphere: clock, glitch, reticle ----------
 const clock = document.getElementById("clock");
 const tickClock = () => { clock.textContent = new Date().toISOString().slice(11, 19).replace(/:/g, " : ") + " UTC"; };
 tickClock(); setInterval(tickClock, 1000);
 
-const whisperEl = document.getElementById("whisperText");
-whisperEl.dataset.text = "";
-const LINES = [
-  "something is being built here",
-  "not everyone is let in",
-  "signal detected // origin unknown",
-  "the founders are already inside",
-  "you were not supposed to find this",
-  "ask, and the door may open",
-  "est. mmxxvi // do not copy",
-];
-let li = 0;
-const nextWhisper = () => { whisperEl.dataset.text = LINES[li++ % LINES.length]; scramble(whisperEl, 1400); };
-setTimeout(() => { nextWhisper(); setInterval(nextWhisper, 5200); }, 2600);
 
 const mark = document.getElementById("mark"), flash = document.getElementById("flash");
 window.bvaGlitch = () => {
@@ -311,7 +372,7 @@ addEventListener("pointermove", (e) => {
   reticle.style.transform = `translate(${rx}px,${ry}px)`;
   requestAnimationFrame(follow);
 })();
-document.querySelectorAll("nav a, .close").forEach((a) => {
+document.querySelectorAll("nav a, .close, .doc .sign a").forEach((a) => {
   a.addEventListener("mouseenter", () => document.body.classList.add("hover-link"));
   a.addEventListener("mouseleave", () => document.body.classList.remove("hover-link"));
 });
