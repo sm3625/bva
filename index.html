@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #000;
@@ -16,7 +16,7 @@
     --dim: #6f6b66;
     --line: #1c1b1a;
     --red: #ed1c24;
-    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --mono: "Martian Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -24,8 +24,8 @@
     background: var(--bg);
     color: var(--fg);
     font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: 0.02em;
+    font-size: 11px;
+    letter-spacing: 0;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
     cursor: none;
@@ -158,24 +158,6 @@
   body.holding .reticle .ring { width: 56px; height: 56px; margin: -28px 0 0 -28px; opacity: 1; }
   body.hover-link .reticle .ring { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
 
-  /* Apply overlay: the Typeform loads hidden in the background, then fades in on click */
-  .apply {
-    position: fixed; inset: 0; z-index: 20;
-    background: var(--bg);
-    opacity: 0; visibility: hidden;
-    transition: opacity .9s ease, visibility 0s linear .9s;
-  }
-  .apply.open { opacity: 1; visibility: visible; transition: opacity .9s ease, visibility 0s; }
-  .apply [data-tf-live] { position: absolute; inset: 0; }
-  .apply [data-tf-live] [data-tf-widget], .apply .tf-v1-widget, .apply [data-tf-live] iframe { width: 100% !important; height: 100% !important; border: 0; }
-  .apply .close {
-    position: absolute; top: 20px; right: 24px; z-index: 1;
-    background: none; border: 0; cursor: pointer;
-    font: inherit; color: var(--dim); text-transform: uppercase; letter-spacing: 0.18em;
-    transition: color .2s;
-  }
-  .apply .close:hover, .apply .close:focus-visible { color: var(--fg); outline: none; }
-  body.applying { cursor: auto; }
 
   /* note shown on every load */
   .note {
@@ -219,6 +201,8 @@
     opacity: 0; visibility: hidden;
     transition: opacity .7s ease, visibility 0s linear .7s;
     pointer-events: auto;
+    overflow-y: auto;
+    grid-template-columns: minmax(0, 1fr);
   }
   .brief.open { opacity: 1; visibility: visible; transition: opacity .7s ease, visibility 0s; }
   .brief .close {
@@ -228,7 +212,7 @@
     transition: color .2s;
   }
   .brief .close:hover, .brief .close:focus-visible { color: var(--fg); outline: none; }
-  .doc { width: min(560px, 100%); }
+  .doc { width: min(560px, 100%); min-width: 0; }
   .doc .head {
     display: flex; justify-content: space-between; gap: 16px;
     padding-bottom: 14px; margin-bottom: 34px; border-bottom: 1px solid var(--line);
@@ -237,9 +221,9 @@
   .doc .head b { font-weight: 400; color: var(--red); }
   .doc .lede { font-size: 13px; line-height: 1.8; color: var(--fg); margin-bottom: 34px; }
   .doc ol { list-style: none; display: grid; gap: 18px; }
-  .doc li { display: grid; grid-template-columns: 34px 1fr; line-height: 1.8; color: var(--dim); }
-  .doc li > span:first-child { color: #4a4642; }
-  .doc li em { font-style: normal; color: var(--fg); }
+  .doc ol li { display: grid; grid-template-columns: 34px 1fr; line-height: 1.8; color: var(--dim); }
+  .doc ol li > span:first-child { color: #4a4642; }
+  .doc ol li em { font-style: normal; color: var(--fg); }
   .doc .sign {
     margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line);
     display: flex; justify-content: space-between; align-items: center; gap: 16px;
@@ -250,6 +234,38 @@
   .doc .sign a::after  { content: "]"; color: var(--dim); margin-left: 6px; transition: color .2s; }
   .doc .sign a:hover::before, .doc .sign a:hover::after, .doc .sign a:focus-visible::before, .doc .sign a:focus-visible::after { color: var(--red); }
   .doc .sign a:focus-visible { outline: none; }
+  .assoc { margin-top: 36px; position: relative; }
+  .loop {
+    display: flex; overflow: hidden; padding: 12px 0; width: 100%; min-width: 0;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+            mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  }
+  .track {
+    list-style: none; display: flex; align-items: center; gap: 52px; padding-right: 52px;
+    flex-shrink: 0; width: max-content; animation: slide 30s linear infinite;
+  }
+  .loop:hover .track { animation-play-state: paused; }
+  @keyframes slide { to { transform: translateX(-100%); } }
+  .logo { position: relative; display: flex; align-items: center; flex-shrink: 0; color: #8a857f; transition: color .3s; }
+  .logo:hover { color: var(--fg); }
+  .logo svg { width: 22px; height: 22px; }
+  .logo .mk { display: block; background: currentColor; -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+  .logo .q {
+    position: absolute; top: -10px; right: -10px;
+    font-family: var(--mono); font-weight: 500; font-size: 11px; color: var(--red);
+    text-shadow: 0 0 8px rgba(237,28,36,.6);
+  }
+  .logo.unc { cursor: help; }
+  .tip {
+    position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translate(-50%, 4px);
+    width: min(340px, 100%); padding: 12px 14px;
+    background: #0a0a0a; border: 1px solid #3a3734; border-left: 2px solid var(--red);
+    color: #c9c4be; font-size: 11px; line-height: 1.7;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .25s, transform .25s, visibility 0s linear .25s;
+  }
+  .tip.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .25s, transform .25s; }
+  .brief.open .assoc.reveal { transition-delay: 1.75s; }
   .brief .reveal { opacity: 0; transform: translateY(6px); transition: opacity .8s ease, transform .8s ease; }
   .brief.open .reveal { opacity: 1; transform: none; }
   .brief.open .reveal:nth-child(2) { transition-delay: .25s; }
@@ -258,9 +274,8 @@
   .brief.open li.reveal:nth-child(3) { transition-delay: 1.05s; }
   .brief.open li.reveal:nth-child(4) { transition-delay: 1.3s; }
   .brief.open li.reveal:nth-child(5) { transition-delay: 1.55s; }
-  .brief.open .sign.reveal { transition-delay: 1.9s; }
-  @media (pointer: coarse) { .brief .close, .doc .sign a { cursor: pointer; } }
-  body.applying .reticle { display: none; }
+  .brief.open .sign.reveal { transition-delay: 2s; }
+  @media (pointer: coarse) { .brief .close { cursor: pointer; } }
 
   @media (max-width: 640px) {
     .frame { padding: 0 16px; }
@@ -270,7 +285,7 @@
     .coords { display: none; }
     .status span { display: none; }
     .doc .lede { font-size: 12px; }
-    .doc li { grid-template-columns: 28px 1fr; }
+    .doc ol li { grid-template-columns: 28px 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .grain, .scan::after, .status i, .open-file i { animation: none; }
@@ -311,7 +326,6 @@
     <span data-scramble>EST. MMXXVI</span>
     <nav>
       <a href="#about" id="briefLink" data-scramble>About</a>
-      <a href="https://form.typeform.com/to/QaqMzlaY" id="apply" data-scramble>Apply</a>
       <a href="mailto:eprogram@brown.edu" data-scramble>Contact</a>
     </nav>
   </footer>
@@ -342,15 +356,16 @@
       <li class="reveal"><span>04</span><span><em>Mentors who pick up the phone</em>, and the Nelson behind you.</span></li>
       <li class="reveal"><span>05</span><span><em>We work your problem with you.</em> One company at a time, until it moves.</span></li>
     </ol>
-    <div class="sign reveal"><span>The rest is shown inside</span><a href="https://form.typeform.com/to/QaqMzlaY" id="briefApply">Apply</a></div>
+    <div class="assoc reveal">
+      <div class="loop" aria-label="Y Combinator, Z Fellows, Entrepreneur First (unconfirmed), Simons Foundation, Figma, MongoDB, Snowflake and Wistia (unconfirmed)">
+        <ul class="track"><li class="logo"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M0 24V0h24v24H0zM6.951 5.896l4.112 7.708v5.064h1.583v-4.972l4.148-7.799h-1.749l-2.457 4.875c-.372.745-.688 1.434-.688 1.434s-.297-.708-.651-1.434L8.831 5.896h-1.88z"/></svg></li><li class="logo"><i class="mk" style="--src:url(logos/zfellows.png);width:31px;height:20px"></i></li><li class="logo unc"><i class="mk" style="--src:url(logos/ef.png);width:54px;height:26px"></i><b class=q>?</b></li><li class="logo"><i class="mk" style="--src:url(logos/simons.png);width:91px;height:26px"></i></li><li class="logo unc"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z"/></svg><b class=q>?</b></li><li class="logo unc"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.193 9.555c-1.264-5.58-4.252-7.414-4.573-8.115-.28-.394-.53-.954-.735-1.44-.036.495-.055.685-.523 1.184-.723.566-4.438 3.682-4.74 10.02-.282 5.912 4.27 9.435 4.888 9.884l.07.05A73.49 73.49 0 0111.91 24h.481c.114-1.032.284-2.056.51-3.07.417-.296.604-.463.85-.693a11.342 11.342 0 003.639-8.464c.01-.814-.103-1.662-.197-2.218zm-5.336 8.195s0-8.291.275-8.29c.213 0 .49 10.695.49 10.695-.381-.045-.765-1.76-.765-2.405z"/></svg><b class=q>?</b></li><li class="logo unc"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M24 3.459c0 .646-.418 1.18-1.141 1.18-.723 0-1.142-.534-1.142-1.18 0-.647.419-1.18 1.142-1.18.723 0 1.141.533 1.141 1.18zm-.228 0c0-.533-.38-.951-.913-.951s-.913.38-.913.95c0 .533.38.952.913.952.57 0 .913-.419.913-.951zm-1.37-.533h.495c.266 0 .456.152.456.38 0 .153-.076.229-.19.305l.19.266v.038h-.266l-.19-.266h-.229v.266h-.266zm.495.228h-.229v.267h.229c.114 0 .152-.038.152-.114.038-.077-.038-.153-.152-.153zM7.602 12.4c.038-.151.076-.304.076-.456 0-.114-.038-.228-.038-.342-.114-.343-.304-.647-.646-.838l-4.87-2.777c-.685-.38-1.56-.152-1.94.533-.381.685-.153 1.56.532 1.94l2.701 1.56-2.701 1.56c-.685.38-.913 1.256-.533 1.94.38.685 1.256.914 1.94.533l4.832-2.777c.343-.267.571-.533.647-.876zm1.332 2.626c-.266-.038-.57.038-.837.19l-4.832 2.777c-.685.38-.913 1.256-.532 1.94.38.686 1.255.914 1.94.533l2.701-1.56v3.12c0 .8.647 1.408 1.446 1.408.799 0 1.407-.647 1.407-1.408v-5.592c0-.761-.57-1.37-1.293-1.408zm4.946-6.088c.266.038.57-.038.837-.19l4.832-2.777c.685-.38.913-1.256.532-1.94-.38-.686-1.255-.914-1.94-.533l-2.701 1.56V1.975c0-.799-.647-1.408-1.446-1.408-.799 0-1.446.609-1.446 1.408V7.53c0 .76.609 1.37 1.332 1.407zM3.265 5.97l4.832 2.777c.266.152.533.19.837.19.723-.038 1.331-.684 1.331-1.407V1.975c0-.799-.646-1.408-1.407-1.408-.799 0-1.446.647-1.446 1.408v3.12l-2.701-1.56c-.685-.38-1.56-.152-1.94.533-.419.646-.19 1.521.494 1.902zm9.093 6.011a.412.412 0 00-.114-.266l-.57-.571a.346.346 0 00-.267-.114.412.412 0 00-.266.114l-.571.57a.411.411 0 00-.114.267c0 .076.038.19.114.267l.57.57a.345.345 0 00.267.114c.076 0 .19-.038.266-.114l.571-.57a.412.412 0 00.114-.267zm1.598.533L11.94 14.53c-.039.038-.153.114-.229.114h-.608a.411.411 0 01-.267-.114L8.82 12.514a.408.408 0 01-.076-.229v-.608c0-.076.038-.19.114-.267l2.016-2.016a.41.41 0 01.267-.114h.608a.41.41 0 01.267.114l2.016 2.016a.347.347 0 01.114.267v.608c-.076.077-.114.19-.19.229zm5.593 5.44l-4.832-2.777c-.266-.152-.57-.19-.837-.152-.723.038-1.332.684-1.332 1.408v5.554c0 .8.647 1.408 1.408 1.408.799 0 1.446-.647 1.446-1.408v-3.12l2.7 1.56c.686.38 1.561.152 1.941-.533.419-.646.19-1.521-.494-1.94zm2.549-7.533l-2.701 1.56 2.7 1.56c.686.38.914 1.256.533 1.94-.38.685-1.255.913-1.94.533l-4.832-2.778a1.644 1.644 0 01-.647-.798c-.037-.153-.076-.305-.076-.457 0-.114.039-.228.039-.342.114-.343.342-.647.646-.837l4.832-2.778c.685-.38 1.56-.152 1.94.533.457.609.19 1.484-.494 1.864"/></svg><b class=q>?</b></li><li class="logo unc"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.69 6.605c.507-3.094-1.24-3.944-1.24-3.944s.073 2.519-4.555 3.053C13.787 6.188 0 5.83 0 5.83l4.43 5.081c1.2 1.378 1.838 1.537 3.187 1.633 1.349.09 4.327.058 6.345-.096 2.206-.169 5.35-.888 7.477-2.535 1.09-.843 2.039-2.016 2.25-3.308m.284 3.205s-.556 1.105-3.33 2.853c-1.182.744-3.637 1.535-6.793 1.84-1.705.166-4.842.031-6.188.031-1.354 0-1.974.285-3.187 1.652L0 21.23s1.55.008 2.72.008c1.17 0 8.488.425 11.735-.468 10.546-2.899 9.518-10.96 9.518-10.96Z"/></svg><b class=q>?</b></li></ul><ul class="track" aria-hidden="true"><li class="logo"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M0 24V0h24v24H0zM6.951 5.896l4.112 7.708v5.064h1.583v-4.972l4.148-7.799h-1.749l-2.457 4.875c-.372.745-.688 1.434-.688 1.434s-.297-.708-.651-1.434L8.831 5.896h-1.88z"/></svg></li><li class="logo"><i class="mk" style="--src:url(logos/zfellows.png);width:31px;height:20px"></i></li><li class="logo unc"><i class="mk" style="--src:url(logos/ef.png);width:54px;height:26px"></i><b class=q>?</b></li><li class="logo"><i class="mk" style="--src:url(logos/simons.png);width:91px;height:26px"></i></li><li class="logo unc"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z"/></svg><b class=q>?</b></li><li class="logo unc"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.193 9.555c-1.264-5.58-4.252-7.414-4.573-8.115-.28-.394-.53-.954-.735-1.44-.036.495-.055.685-.523 1.184-.723.566-4.438 3.682-4.74 10.02-.282 5.912 4.27 9.435 4.888 9.884l.07.05A73.49 73.49 0 0111.91 24h.481c.114-1.032.284-2.056.51-3.07.417-.296.604-.463.85-.693a11.342 11.342 0 003.639-8.464c.01-.814-.103-1.662-.197-2.218zm-5.336 8.195s0-8.291.275-8.29c.213 0 .49 10.695.49 10.695-.381-.045-.765-1.76-.765-2.405z"/></svg><b class=q>?</b></li><li class="logo unc"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M24 3.459c0 .646-.418 1.18-1.141 1.18-.723 0-1.142-.534-1.142-1.18 0-.647.419-1.18 1.142-1.18.723 0 1.141.533 1.141 1.18zm-.228 0c0-.533-.38-.951-.913-.951s-.913.38-.913.95c0 .533.38.952.913.952.57 0 .913-.419.913-.951zm-1.37-.533h.495c.266 0 .456.152.456.38 0 .153-.076.229-.19.305l.19.266v.038h-.266l-.19-.266h-.229v.266h-.266zm.495.228h-.229v.267h.229c.114 0 .152-.038.152-.114.038-.077-.038-.153-.152-.153zM7.602 12.4c.038-.151.076-.304.076-.456 0-.114-.038-.228-.038-.342-.114-.343-.304-.647-.646-.838l-4.87-2.777c-.685-.38-1.56-.152-1.94.533-.381.685-.153 1.56.532 1.94l2.701 1.56-2.701 1.56c-.685.38-.913 1.256-.533 1.94.38.685 1.256.914 1.94.533l4.832-2.777c.343-.267.571-.533.647-.876zm1.332 2.626c-.266-.038-.57.038-.837.19l-4.832 2.777c-.685.38-.913 1.256-.532 1.94.38.686 1.255.914 1.94.533l2.701-1.56v3.12c0 .8.647 1.408 1.446 1.408.799 0 1.407-.647 1.407-1.408v-5.592c0-.761-.57-1.37-1.293-1.408zm4.946-6.088c.266.038.57-.038.837-.19l4.832-2.777c.685-.38.913-1.256.532-1.94-.38-.686-1.255-.914-1.94-.533l-2.701 1.56V1.975c0-.799-.647-1.408-1.446-1.408-.799 0-1.446.609-1.446 1.408V7.53c0 .76.609 1.37 1.332 1.407zM3.265 5.97l4.832 2.777c.266.152.533.19.837.19.723-.038 1.331-.684 1.331-1.407V1.975c0-.799-.646-1.408-1.407-1.408-.799 0-1.446.647-1.446 1.408v3.12l-2.701-1.56c-.685-.38-1.56-.152-1.94.533-.419.646-.19 1.521.494 1.902zm9.093 6.011a.412.412 0 00-.114-.266l-.57-.571a.346.346 0 00-.267-.114.412.412 0 00-.266.114l-.571.57a.411.411 0 00-.114.267c0 .076.038.19.114.267l.57.57a.345.345 0 00.267.114c.076 0 .19-.038.266-.114l.571-.57a.412.412 0 00.114-.267zm1.598.533L11.94 14.53c-.039.038-.153.114-.229.114h-.608a.411.411 0 01-.267-.114L8.82 12.514a.408.408 0 01-.076-.229v-.608c0-.076.038-.19.114-.267l2.016-2.016a.41.41 0 01.267-.114h.608a.41.41 0 01.267.114l2.016 2.016a.347.347 0 01.114.267v.608c-.076.077-.114.19-.19.229zm5.593 5.44l-4.832-2.777c-.266-.152-.57-.19-.837-.152-.723.038-1.332.684-1.332 1.408v5.554c0 .8.647 1.408 1.408 1.408.799 0 1.446-.647 1.446-1.408v-3.12l2.7 1.56c.686.38 1.561.152 1.941-.533.419-.646.19-1.521-.494-1.94zm2.549-7.533l-2.701 1.56 2.7 1.56c.686.38.914 1.256.533 1.94-.38.685-1.255.913-1.94.533l-4.832-2.778a1.644 1.644 0 01-.647-.798c-.037-.153-.076-.305-.076-.457 0-.114.039-.228.039-.342.114-.343.342-.647.646-.837l4.832-2.778c.685-.38 1.56-.152 1.94.533.457.609.19 1.484-.494 1.864"/></svg><b class=q>?</b></li><li class="logo unc"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.69 6.605c.507-3.094-1.24-3.944-1.24-3.944s.073 2.519-4.555 3.053C13.787 6.188 0 5.83 0 5.83l4.43 5.081c1.2 1.378 1.838 1.537 3.187 1.633 1.349.09 4.327.058 6.345-.096 2.206-.169 5.35-.888 7.477-2.535 1.09-.843 2.039-2.016 2.25-3.308m.284 3.205s-.556 1.105-3.33 2.853c-1.182.744-3.637 1.535-6.793 1.84-1.705.166-4.842.031-6.188.031-1.354 0-1.974.285-3.187 1.652L0 21.23s1.55.008 2.72.008c1.17 0 8.488.425 11.735-.468 10.546-2.899 9.518-10.96 9.518-10.96Z"/></svg><b class=q>?</b></li></ul>
+      </div>
+      <div class="tip" id="tip" role="tooltip">These aren&rsquo;t confirmed yet, but I think they&rsquo;re possible. Once this site becomes public facing, I&rsquo;d either confirm them or take them off.</div>
+    </div>
+    <div class="sign reveal"><span>The rest is shown inside</span><span>EST. MMXXVI</span></div>
   </div>
 </div>
 
-<div class="apply" id="applyPanel" role="dialog" aria-modal="true" aria-label="Apply to BVA">
-  <button class="close" id="applyClose">[ Close ]</button>
-  <div data-tf-live="01M44ZSYWVD8VDQVZZKMXQMFT9"></div>
-</div>
-<script src="https://embed.typeform.com/next/embed.js" defer></script>
 
 <script>
 
@@ -375,24 +390,20 @@ function scramble(el, duration = 700) {
   };
   el._raf = requestAnimationFrame(step);
 }
-// ---------- Apply overlay (falls back to the plain Typeform link without JS) ----------
-const panel = document.getElementById("applyPanel");
-const setApply = (open) => {
-  panel.classList.toggle("open", open);
-  document.body.classList.toggle("applying", open);
-  if (open) document.getElementById("applyClose").focus();
-};
 const brief = document.getElementById("briefPanel");
 const setBrief = (open) => {
   brief.classList.toggle("open", open);
   if (open) { document.getElementById("briefClose").focus(); window.bvaGlitch && window.bvaGlitch(); }
 };
-document.getElementById("apply").addEventListener("click", (e) => { e.preventDefault(); setApply(true); });
-document.getElementById("applyClose").addEventListener("click", () => setApply(false));
 document.getElementById("briefLink").addEventListener("click", (e) => { e.preventDefault(); setBrief(true); });
 document.getElementById("fileCta").addEventListener("click", () => setBrief(true));
 document.getElementById("briefClose").addEventListener("click", () => setBrief(false));
-document.getElementById("briefApply").addEventListener("click", (e) => { e.preventDefault(); setBrief(false); setApply(true); });
+const tip = document.getElementById("tip");
+document.querySelectorAll(".logo.unc").forEach((l) => {
+  l.addEventListener("mouseenter", () => tip.classList.add("on"));
+  l.addEventListener("mouseleave", () => tip.classList.remove("on"));
+  l.addEventListener("click", () => tip.classList.toggle("on"));
+});
 const note = document.getElementById("note");
 const closeNote = () => note.classList.add("closed");
 document.getElementById("noteOk").addEventListener("click", closeNote);
@@ -401,7 +412,7 @@ document.getElementById("noteOk").focus();
 addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (!note.classList.contains("closed")) closeNote();
-  else if (panel.classList.contains("open")) setApply(false); else setBrief(false);
+  else setBrief(false);
 });
 
 document.querySelectorAll("[data-scramble]").forEach((el, i) => {
@@ -415,7 +426,7 @@ document.querySelectorAll("[data-scramble]").forEach((el, i) => {
 });
 
 // ---------- Click any text to glitch it ----------
-const GLITCHABLE = ".mark, .status > span, .tag, footer > span, nav a, .coords > div, .open-file span, .doc .head > span, .doc .lede, .doc li > span, .doc .sign > span, .note .head, .note p";
+const GLITCHABLE = ".mark, .status > span, .tag, footer > span, nav a, .coords > div, .open-file span, .doc .head > span, .doc .lede, .doc ol li > span, .doc .sign > span, .note .head, .note p";
 function glitchText(el) {
   el.classList.add("gt");
   el.dataset.t = el.textContent;
@@ -451,7 +462,7 @@ addEventListener("pointermove", (e) => {
   reticle.style.transform = `translate(${rx}px,${ry}px)`;
   requestAnimationFrame(follow);
 })();
-document.querySelectorAll("nav a, .close, .doc .sign a, .open-file, .note .ok").forEach((a) => {
+document.querySelectorAll("nav a, .close, .open-file, .note .ok").forEach((a) => {
   a.addEventListener("mouseenter", () => document.body.classList.add("hover-link"));
   a.addEventListener("mouseleave", () => document.body.classList.remove("hover-link"));
 });
@@ -479,13 +490,13 @@ const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
 camera.position.z = 7;
 
 // ---------- Text targets: sample "BVA" from a 2D canvas ----------
-await (document.fonts ? document.fonts.load('700 200px "Space Grotesk"').catch(() => {}) : null);
+await (document.fonts ? document.fonts.load('800 200px "Martian Mono"').catch(() => {}) : null);
 function sampleText() {
   const w = 900, h = 320, off = document.createElement("canvas");
   off.width = w; off.height = h;
   const o = off.getContext("2d");
   o.fillStyle = "#fff"; o.textAlign = "center"; o.textBaseline = "middle";
-  o.font = '700 300px "Space Grotesk", sans-serif';
+  o.font = '800 270px "Martian Mono", monospace';
   o.fillText("BVA", w / 2, h / 2 + 12);
   const data = o.getImageData(0, 0, w, h).data, pts = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++)
@@ -692,12 +703,9 @@ const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 
 const FORM_AT = 3.2, MORPH_SECS = 3.2; // dots swirl, then spiral into BVA and hold it; holding the pointer releases them back into the swirl
 const smooth = (t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 const clockT = new THREE.Clock();
-const applyPanel = document.getElementById("applyPanel");
 let morph = 0;
 
 renderer.setAnimationLoop(() => {
-  // pause while the Apply overlay fully covers the scene
-  if (document.body.classList.contains("applying") && getComputedStyle(applyPanel).opacity === "1") { clockT.getDelta(); return; }
   const dt = Math.min(0.05, clockT.getDelta()), t = clockT.elapsedTime;
   const want = t > FORM_AT && !down ? 1 : 0;
   morph = Math.max(0, Math.min(1, morph + Math.sign(want - morph) * dt / MORPH_SECS));
